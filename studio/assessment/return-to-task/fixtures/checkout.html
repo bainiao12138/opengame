@@ -2314,6 +2314,12 @@ function show(title,html){
 }
 const line=(label,val)=>`<div class="line"><span class="rowLabel">${label}</span><span>${val}</span></div>`;
 let billId=0;
+function syncAutoConsent(){
+ const slot=document.getElementById('auto-option');
+ if(!slot)return;
+ if(!setup.canAuto)slot.replaceChildren();
+ else if(!slot.firstChild)slot.innerHTML='<label class="autoConsent"><input type="checkbox" id="allow-run"><span>生效后直接生成这 1 张图<small>仅用套餐权益。需扣钱包时，先问我。</small></span></label>';
+}
 function buy(i){
  const p=plan(i);if(!p.valid||isMember())return;
  if((i===0&&!isText()&&!isBrowse())||setup.scene==='ultra'){details(i);return}
@@ -2326,7 +2332,8 @@ function buy(i){
  if(variant===4&&scene==='annual')desc='已交付的作品保留，按新周期重新发放额度';
  if(variant===4&&!isBrowse()&&purpose!=='all')desc=payLayer.capability(p)+' · '+desc;
  const date=year?'下一年':'下个月';
- show('确认订单',`<div class="billPlan"><div class="line"><b>${act} ${p.name}${i===4?' · '+usd(year?p.a/12:p.mo)+'/月':''}</b><span class="tag">${unit()}付</span></div><p style="margin-top:5px">${desc}</p><p class="checkoutPool"><b>Coding Plan 共享额度</b> · 支持的模型共用一份额度，等值用量不可相加。${p.gift?"另含每月 "+usd(p.gift)+" 赠送额度。":""}</p></div>${current()!==i?period(true):''}<div class="bills">${line('付款空间',workspace())}${line('当前订阅',currentName()+(current()>=0?' · 月付':''))}${line('标准订阅价格 / '+unit(),usd(p.renew))}${p.price<p.renew?line(year?'首年优惠':p.first?'首月优惠':'活动优惠','− '+usd(p.renew-p.price)):''}${p.credit?line(variant===4?'原套餐剩余天数抵扣（模拟）':'剩余订期抵扣（模拟）','− '+usd(p.credit)):''}${line('付款方式','演示银行卡 · 4242')}</div><div class="line total"><span>${variant===4&&p.credit?"本次只需补差价":"本次实付"}</span><b>${usd(p.due)}</b></div><p class="due">${year?'全年一次扣款。':''}${date}起按 ${usd(p.renew)}/${unit()} 自动续费，可在账单中取消。${p.days?'活动无限用到期后按量扣费，续费不重置活动。':''}</p>${p.credit?'<p class="legal">剩余订期已抵扣。'+(i===current()?'月转年后按新周期重新发放额度，原套餐剩余额度不叠加，钱包余额保留。':'按新档重新发放额度，旧档余量不叠加，钱包余额保留。')+'</p>':''}${setup.canAuto&&i>current()?'<label class="autoConsent"><input type="checkbox" id="allow-run"><span>生效后直接生成这 1 张图<small>仅用套餐权益。需扣钱包时，先问我。</small></span></label>':''}<button class="btn" data-act="pay:${i}">模拟支付 ${usd(p.due)} ${ic('arrow')}</button><div class="stamp">${ic('shield')} 仅供体验，不会真实扣款</div>`)
+ show('确认订单',`<div class="billPlan"><div class="line"><b>${act} ${p.name}${i===4?' · '+usd(year?p.a/12:p.mo)+'/月':''}</b><span class="tag">${unit()}付</span></div><p style="margin-top:5px">${desc}</p><p class="checkoutPool"><b>Coding Plan 共享额度</b> · 支持的模型共用一份额度，等值用量不可相加。${p.gift?"另含每月 "+usd(p.gift)+" 赠送额度。":""}</p></div>${current()!==i?period(true):''}<div class="bills">${line('付款空间',workspace())}${line('当前订阅',currentName()+(current()>=0?' · 月付':''))}${line('标准订阅价格 / '+unit(),usd(p.renew))}${p.price<p.renew?line(year?'首年优惠':p.first?'首月优惠':'活动优惠','− '+usd(p.renew-p.price)):''}${p.credit?line(variant===4?'原套餐剩余天数抵扣（模拟）':'剩余订期抵扣（模拟）','− '+usd(p.credit)):''}${line('付款方式','演示银行卡 · 4242')}</div><div class="line total"><span>${variant===4&&p.credit?"本次只需补差价":"本次实付"}</span><b>${usd(p.due)}</b></div><p class="due">${year?'全年一次扣款。':''}${date}起按 ${usd(p.renew)}/${unit()} 自动续费，可在账单中取消。${p.days?'活动无限用到期后按量扣费，续费不重置活动。':''}</p>${p.credit?'<p class="legal">剩余订期已抵扣。'+(i===current()?'月转年后按新周期重新发放额度，原套餐剩余额度不叠加，钱包余额保留。':'按新档重新发放额度，旧档余量不叠加，钱包余额保留。')+'</p>':''}${i>current()?'<div id="auto-option"></div>':''}<button class="btn" data-act="pay:${i}">模拟支付 ${usd(p.due)} ${ic('arrow')}</button><div class="stamp">${ic('shield')} 仅供体验，不会真实扣款</div>`)
+ syncAutoConsent();
 }
 function wallet(){
  if(!setup.topup){show('先开通当前模型的使用权限','<p class="small">充值只增加 API 钱包余额，无法解锁这次生图。返回套餐即可查看适用档位。</p><button class="btn" data-act="'+(setup.selectionOnly?'jump:0':'close')+'">返回套餐</button>');return}
@@ -2453,6 +2460,11 @@ dlg.addEventListener('close',()=>{
 });
 window.addEventListener('message',e=>{
  if(e.source!==parent||e.data?.channel!=='od-flow-control'||paid)return;
+ if(e.data.action==='auto-consent'){
+   setup.canAuto=e.data.enabled===true;
+   syncAutoConsent();
+   return;
+ }
  if(setup.selectionOnly){
    const action=e.data.action;
    if(/^section:[0123]$/.test(action))payLayer.jump(Number(action.slice(-1)));

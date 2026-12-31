@@ -377,7 +377,7 @@ export function sampleOrder(id: Scene, pattern: Pattern = 'inline'): Purchase {
   return planOrder(id, scenes[id].target, id === 'annual', 0, pattern === 'auto' && canAuto(id));
 }
 /** Reject incoherent messages received from the isolated local checkout. */
-export function acceptOrder(id: Scene, raw: unknown, draft: Draft): Purchase | null {
+export function acceptOrder(id: Scene, raw: unknown, draft: Draft, pattern: Pattern = 'inline'): Purchase | null {
   if (!raw || typeof raw !== 'object' || !canPay(id)) return null;
   const { kind, tier, variant, year, amount, auto } = raw as Record<string, unknown>;
   if (kind === 'topup' && canTopup(id) && typeof amount === 'number' && walletAmounts.includes(amount))
@@ -396,7 +396,7 @@ export function acceptOrder(id: Scene, raw: unknown, draft: Draft): Purchase | n
   if (id === 'ultra' || (tier === 0 && !['browse', 'text'].includes(id))) return null;
   const current = scenes[id].started;
   if (tier < current || (tier === current && !year)) return null;
-  return planOrder(id, tier, year, variant, auto === true && canAuto(id) && draft.count === 1 && current !== tier);
+  return planOrder(id, tier, year, variant, auto === true && current !== tier && canOfferAuto(id, draft, pattern));
 }
 export type Cost = {
   giftBefore: number;
@@ -508,12 +508,14 @@ export const stageOf = (p: Phase): Stage =>
         : 'return';
 export const same = (a: Draft | null, b: Draft) =>
   !!a && a.prompt === b.prompt && a.count === b.count && a.model === b.model && a.ratio === b.ratio && a.ref === b.ref;
+export function canOfferAuto(scene: Scene, draft: Draft, pattern: Pattern) {
+  return pattern !== 'away' && canAuto(scene) && draft.count === 1 && Boolean(draft.prompt.trim());
+}
 export function authorize(j: Job) {
   const { scene, draft, order, snapshot } = j;
   const cost = quote(scene, draft, order);
   return (
-    j.pattern !== 'away' &&
-    canAuto(scene) &&
+    canOfferAuto(scene, draft, j.pattern) &&
     order?.kind === 'subscribe' &&
     order.auto &&
     same(snapshot, draft) &&

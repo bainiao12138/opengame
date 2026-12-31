@@ -337,13 +337,8 @@
 .j-control-line b {
   font-size: 15px;
 }
-.j-cost-main input[type='range'] {
-  width: 100%;
-  height: 22px;
-  display: block;
-  margin: 7px 0 2px;
-  accent-color: var(--motion-action);
-  cursor: ew-resize;
+.j-cost-slider {
+  margin: 6px 5px 1px;
 }
 .j-scale {
   font-size: 11px;

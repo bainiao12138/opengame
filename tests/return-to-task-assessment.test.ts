@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   acceptOrder,
   authorize,
+  canOfferAuto,
   compareCosts,
   confirm,
   existing,
@@ -49,6 +50,11 @@ test('reject wrong roles, insufficient plans, unsupported wallet offers and unli
   assert.equal(acceptOrder('once', { kind: 'topup', amount: 12 }, d), null);
   assert.equal(acceptOrder('ultra', { ...s, tier: 4, year: true }, d), null);
   assert.equal(acceptOrder('first', s, { ...d, count: 2 })?.auto, false);
+  assert.equal(canOfferAuto('first', d, 'away'), false);
+  assert.equal(canOfferAuto('first', d, 'inline'), true);
+  assert.equal(canOfferAuto('first', { ...d, prompt: ' ' }, 'dialog'), false);
+  assert.equal(acceptOrder('first', { ...s, auto: true }, d, 'away')?.auto, false);
+  assert.equal(acceptOrder('first', { ...s, auto: true }, d, 'dialog')?.auto, true);
 });
 test('a return is a check, not automatic permission to spend', () => {
   const j = preview('first', 'return');
@@ -63,6 +69,8 @@ test('opt-in checks the exact draft, account, budget and submit sequence', () =>
   const j = preview('first', 'return');
   const ok: Job = { ...j, phase: 'sync', order: { ...j.order!, auto: true } };
   assert.equal(authorize(ok), true);
+  assert.equal(authorize({ ...ok, pattern: 'away' }), false);
+  assert.equal(confirm({ ...ok, pattern: 'away' }).seq, 0);
   assert.equal(authorize({ ...ok, seq: 1 }), false);
   assert.equal(authorize({ ...ok, account: 'other' }), false);
   assert.equal(authorize({ ...ok, order: { ...ok.order!, gift: 0, deposit: 10 } }), false);

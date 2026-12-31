@@ -1,5 +1,6 @@
 import sampleFilm from './art/tide.mp4?url';
 import { useState, useRef } from 'react';
+import { Slider } from 'open-design-ui/slider';
 import {
   RiArrowRightLine,
   RiArrowRightSLine,
@@ -412,20 +413,20 @@ function SpendCompare() {
         <CostBar name="Go Plus" price={costPlus} maximum={max} best={saving < 0} />
         <CostBar name="Go Pro" price={costPro} maximum={max} best={recommend} />
         <div className="j-control-line">
-          <label htmlFor="j-extra">预计每月额外用量</label>
+          <span>预计每月额外用量</span>
           <b>{formatMoney(extra)}</b>
         </div>
-        <input
-          type="range"
-          id="j-extra"
-          data-do="spend-slider"
-          min="0"
-          max="160"
-          step="5"
-          value={extra}
-          onChange={(e) => setExtra(+e.currentTarget.value)}
-          aria-valuetext={formatMoney(extra)}
-        />
+        <div className="j-cost-slider" data-do="spend-slider">
+          <Slider
+            label="预计每月额外用量（美元）"
+            min={0}
+            max={160}
+            step={5}
+            value={extra}
+            onPreview={setExtra}
+            onCommit={setExtra}
+          />
+        </div>
         <div className="j-scale">
           <span>$0</span>
           <B act="reset-avg" onClick={() => setExtra(history.avg)}>
@@ -481,19 +482,20 @@ function AnnualCompare() {
         <CostBar name="按月付" price={monthly} maximum={max} best={delta < 0} />
         <CostBar name="首年付清" price={yearly} maximum={max} best={delta > 0} />
         <div className="j-control-line">
-          <label htmlFor="j-months">预计使用时长</label>
+          <span>预计使用时长</span>
           <b>{months} 个月</b>
         </div>
-        <input
-          type="range"
-          id="j-months"
-          data-do="months-slider"
-          min="1"
-          max="12"
-          value={months}
-          onChange={(e) => setMonths(+e.currentTarget.value)}
-          aria-valuetext={months + ' 个月'}
-        />
+        <div className="j-cost-slider" data-do="months-slider">
+          <Slider
+            label="预计使用时长（月）"
+            min={1}
+            max={12}
+            step={1}
+            value={months}
+            onPreview={setMonths}
+            onCommit={setMonths}
+          />
+        </div>
         <div className="j-scale">
           <span>1 个月</span>
           <B act="threshold" onClick={() => setMonths(9)}>

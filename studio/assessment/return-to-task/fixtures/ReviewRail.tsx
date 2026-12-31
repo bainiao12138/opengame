@@ -44,6 +44,7 @@ import {
   patternList,
   canPattern,
   canAuto,
+  canOfferAuto,
   canTopup,
   canPay,
   planName,
@@ -383,7 +384,7 @@ function PayRail() {
           取消，看看原稿
         </B>
       </div>
-      {canAuto(j.scene) && j.draft.count === 1 && !wallet && j.pattern !== 'away' && j.draft.prompt.trim() && (
+      {!wallet && canOfferAuto(j.scene, j.draft, j.pattern) && (
         <p className="j-tipnote">确认订单时可勾选「生效后直接生成」。默认保留草稿，等用户确认。</p>
       )}
       <B className="j-tiplink" act="issue-pending" onClick={() => problem('pending')}>

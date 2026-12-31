@@ -1,10 +1,11 @@
 import { safeLocalStorage, safeSessionStorage } from '../../../src/utils/safeStorage';
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Context, Toast, day, dawn, type Journey as JourneyAPI, type Pane, type Pop, type Screen } from './ui';
 import {
   acceptOrder,
   authorize,
   canAuto,
+  canOfferAuto,
   canPay,
   canTopup,
   confirm,
@@ -402,18 +403,27 @@ export default function Journey({
       say('浏览器未能创建下载文件');
     }
   }
+  // Changing the return destination must not reload srcDoc and lose the selected plan.
+  const offerAuto = !j.payWallet && canOfferAuto(j.scene, j.draft, j.pattern);
+  const syncAutoConsent = useCallback(() => {
+    iframeRef.current?.contentWindow?.postMessage(
+      { channel: 'od-flow-control', action: 'auto-consent', enabled: offerAuto },
+      '*',
+    );
+  }, [offerAuto]);
+  useLayoutEffect(syncAutoConsent, [syncAutoConsent]);
   const onCheckout = useEffectEvent((e: MessageEvent) => {
     const { event, data } = e.data;
     if (event === 'step' && ['checkout', 'wallet', 'shop'].includes(data?.step)) {
       setCheckStep(data.step);
-      selectedOrder.current = acceptOrder(j.scene, data?.selection, j.draft);
+      selectedOrder.current = acceptOrder(j.scene, data?.selection, j.draft, j.pattern);
     }
     if (event === 'back') {
       back();
       return true;
     }
     if (event !== 'paid') return;
-    const order = acceptOrder(j.scene, data, j.draft);
+    const order = acceptOrder(j.scene, data, j.draft, j.pattern);
     if (!order) {
       say('请重新选择适用的套餐或充值金额');
       return;
@@ -527,7 +537,6 @@ export default function Journey({
   const config = {
     scene: j.scene,
     model: j.draft.model,
-    canAuto: canAuto(j.scene) && j.draft.count === 1 && !!j.draft.prompt.trim(),
     topup: canTopup(j.scene),
     wallet: j.payWallet,
     target: scenes[j.scene].target,
@@ -548,7 +557,7 @@ export default function Journey({
           if (pop !== 'none' && !(e.target as Element).closest('.j-drop')) setPop('none');
         }}
         onKeyDown={(e) => {
-          if (e.key !== 'Escape') return;
+          if (e.defaultPrevented || e.key !== 'Escape') return;
           if (pop !== 'none') setPop('none');
           else if (show !== 'none') clear();
           else if (sheet) setSheet(false);
@@ -572,6 +581,7 @@ export default function Journey({
                     allow="focus-without-user-activation *"
                     title="选购与付款 · 本地演示"
                     ref={iframeRef}
+                    onLoad={syncAutoConsent}
                     className="j-checkout"
                     sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
                     srcDoc={checkout.replace('__OD_CONFIG__', () => JSON.stringify(config))}

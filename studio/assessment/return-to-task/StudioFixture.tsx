@@ -2,12 +2,13 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Journey from './fixtures/Journey';
 import tokens from '../../../packages/design-system/tokens.css?raw';
+import controls from 'open-design-ui/styles.css?raw';
 import shell from './fixtures/frame.css?raw';
 import canvas from './fixtures/studio.css?raw';
 import dialogs from './fixtures/dialogs.css?raw';
 import review from './fixtures/review.css?raw';
 
-const css = [tokens, shell, canvas, dialogs, review].join('\n');
+const css = [tokens, controls, shell, canvas, dialogs, review].join('\n');
 
 // The assessment is a fixed Chinese review artifact. Host strings and the
 // production checkout remain on the normal localization and billing paths.
