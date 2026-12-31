@@ -333,22 +333,6 @@
   padding: 0;
   color: var(--motion-neutral-n0);
 }
-.j-art-host .j-button.j-film-button {
-  pointer-events: auto;
-  position: absolute;
-  top: 14px;
-  right: 56px;
-  z-index: 4;
-  height: 32px;
-  padding: 0 10px;
-  gap: 3px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--motion-neutral-n11) 56%, transparent);
-  color: var(--motion-neutral-n0);
-  backdrop-filter: blur(14px);
-  font-size: 12px;
-}
-.j-art-host .j-button.j-film-button:hover:not(:disabled),
 .j-art-host .j-button.j-art-open:hover:not(:disabled) {
   background: color-mix(in srgb, var(--motion-neutral-n11) 84%, transparent);
   color: var(--motion-neutral-n0);

@@ -34,7 +34,6 @@ export type Screen =
   | 'spent'
   | 'account'
   | 'draft'
-  | 'film'
   | 'zoom'
   | 'compare'
   | 'reason'

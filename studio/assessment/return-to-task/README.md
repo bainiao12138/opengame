@@ -3,11 +3,11 @@
 This assessment is an opt-in, Chinese-language design fixture on the existing image creation page. From the repository root, run `node studio/assessment/return-to-task/make-preview.mjs` with the pinned Node version and npm. This installs missing dependencies, builds the preview and starts Studio. Open the localhost URL printed at the end. Use `--reuse-build` only when the last build was the assessment build and the source is unchanged. The standard `npm run build:studio` removes the fixture from the shipped module graph.
 
 1. Select the offer above the composer. Compare all five plans and both billing cycles. Pay with the simulated card. No real credentials are needed.
-2. Play the built-in ten-second paper boat short from the reference image. Check the same draft after confirmation. Approve generation, compare the art and inspect the debit beside the result.
+2. Check that confirmation restores the same draft, reference image and settings. Approve generation, compare the art and inspect the debit beside the result.
 3. Use the review toolbar to jump to the four return modes, low-balance paths, owner handoff or billing exceptions. Switch between dark and paper themes.
 4. Select the return-to-workspace control in the preview header to exit. The first scenario uses the current prompt when available. Only an explicit transfer copies edits to the actual image draft, preserving existing text. No purchase, model selection, file upload or submission is transferred.
 
-The bundled cover and the two keyframes for *Tidal Letter* were created with Seedream 5.5. Seedance 2.5 animated each frame for five seconds. The two shots share a ten-second surf track generated with Sound. Playback and checkout run locally and never submit a model job.
+The reference and result images for *Tidal Letter* were created with Seedream 5.5. Comparing these local images and simulating checkout do not submit a model job.
 
 ## Isolation
 

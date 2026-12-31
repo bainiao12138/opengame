@@ -1,4 +1,3 @@
-import sampleFilm from './art/tide.mp4?url';
 import { useState, useRef } from 'react';
 import { Slider } from 'open-design-ui/slider';
 import {
@@ -656,13 +655,6 @@ export function ProductDialogs() {
         </div>
       </Panel>
     );
-  if (show === 'film') {
-    return (
-      <Panel title="潮汐来信 · Seedance 2.5" cls="j-film">
-        <video controls playsInline autoPlay src={sampleFilm} poster={day} aria-label="一艘红白纸船乘着晨潮驶向远处的灯塔" />
-      </Panel>
-    );
-  }
   if (show === 'zoom' || show === 'compare') {
     const result = j.phase === 'result' || j.scene === 'annual';
     return (

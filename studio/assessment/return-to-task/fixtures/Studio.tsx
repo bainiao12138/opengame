@@ -2,7 +2,6 @@ import { useState, useRef, type ReactNode } from 'react';
 import {
   RiFolder3Line,
   RiArrowDownSLine,
-  RiPlayFill,
   RiHistoryLine,
   RiSunLine,
   RiMoonLine,
@@ -383,10 +382,6 @@ export function Canvas() {
                     ? '参考图'
                     : '项目原图'}
               </span>
-              <B className="j-film-button" act="film" aria-label="预览项目样片" onClick={() => overlay('film')}>
-                <RiPlayFill size={14} />
-                样片
-              </B>
               <I
                 label="放大查看"
                 act="zoom"
